@@ -70,7 +70,6 @@ def promote_model(client):
 # Main Pipeline
 
 def run_pipeline(config_path="configs/pipeline.yaml"):
-    print("DEBUG: run_pipeline started")
     logger.info("🚀 Starting pipeline")
 
     config = load_config(config_path)
