@@ -1,0 +1,10 @@
+model:
+  type: logistic_regression
+  max_iter: 200
+
+data:
+  test_size: 0.2
+  random_state: 42
+
+validation:
+  accuracy_threshold: 0.90

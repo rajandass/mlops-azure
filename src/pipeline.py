@@ -9,6 +9,7 @@ from sklearn.metrics import accuracy_score
 from src.config import (MLFLOW_TRACKING_URI, MLFLOW_EXPERIMENT_NAME, MODEL_NAME,MODEL_ACCURACY_THRESHOLD)
 from src.utils import get_dataset_hash  
 from src.logger import get_logger
+from src.config_loader import load_config
 
 logger = get_logger()
 
@@ -22,9 +23,10 @@ def load_data():
 
 # Step 2: Train Model
 
-def train_model(X_train, y_train):
+def train_model(X_train, y_train, config):
     logger.info("🔹 Training model")
-    model = LogisticRegression(max_iter=200)
+    max_iter = config["model"]["max_iter"]
+    model = LogisticRegression(max_iter=max_iter)
     model.fit(X_train, y_train)
     logger.info("🔹 Model training completed")
     return model
@@ -39,9 +41,11 @@ def evaluate_model(model, X_test, y_test):
 
 # Step 4:  Validate Model
 
-def validate_model(accuracy):
+def validate_model(accuracy, config):
+    threshold = config["validation"]["accuracy_threshold"]
     logger.info("🔹 Validating model")
-    if accuracy >= MODEL_ACCURACY_THRESHOLD:
+
+    if accuracy >= threshold:
         logger.info("✅ Model passed validation")
         return True
     else:
@@ -67,6 +71,7 @@ def promote_model(client):
 
 def run_pipeline():
     logger.info("🚀 Starting pipeline")
+    config = load_config()
     mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
     mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
 
@@ -75,10 +80,12 @@ def run_pipeline():
     X, y = load_data()
     dataset_hash = get_dataset_hash(X, y)
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=config["data"]["test_size"],
+          random_state=config["data"]["random_state"])
 
     with mlflow.start_run() as run:
-        model = train_model(X_train, y_train)
+        model = train_model(X_train, y_train, config)
         accuracy = evaluate_model(model, X_test, y_test)
 
         mlflow.log_param("model", "LogisticRegression")
@@ -94,7 +101,7 @@ def run_pipeline():
         print(f"Run ID: {run.info.run_id}")
         print(f"Accuracy: {accuracy}")
 
-        if validate_model(accuracy):
+        if validate_model(accuracy, config):
             promote_model(client)
         else:
             print(f"Model not promoted (accuracy below threshold)")
