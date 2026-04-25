@@ -6,6 +6,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 from mlflow.tracking import MlflowClient
 from src.config import (MLFLOW_TRACKING_URI, MLFLOW_EXPERIMENT_NAME, MODEL_NAME,MODEL_ACCURACY_THRESHOLD)
+from src.utils import get_dataset_hash
 
 # Set the MLflow tracking URI and experiment name
 mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
@@ -13,7 +14,7 @@ mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
 
 # Load the Iris dataset
 X, y = load_iris(return_X_y=True)
-
+dataset_hash = get_dataset_hash(X, y)
 # Split the dataset into training and testing sets
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
@@ -29,7 +30,9 @@ with mlflow.start_run() as run:
     accuracy = accuracy_score(y_test, predictions)
 
     # Log parameters and metrics
+
     mlflow.log_param("model", "LogisticRegression")
+    mlflow.log_param("dataset_hash", dataset_hash)
     mlflow.log_metric("accuracy", accuracy)
 
     # Register the model with MLflow
