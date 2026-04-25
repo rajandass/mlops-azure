@@ -22,7 +22,9 @@ COPY scripts/ ./scripts/
 COPY configs/ ./configs/
 
 # Set environment variable (default)
-ENV MLFLOW_TRACKING_URI=http://host.docker.internal:5000
+ENV MLFLOW_TRACKING_URI=""
+ENV MLFLOW_EXPERIMENT_NAME="local-dev"
+ENV MODEL_NAME="iris-classification"
 
 # Default command
 CMD ["python", "-m", "scripts.run_pipeline", "--config", "configs/pipeline.yaml"]
