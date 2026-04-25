@@ -69,9 +69,12 @@ def promote_model(client):
 
 # Main Pipeline
 
-def run_pipeline():
+def run_pipeline(config_path="configs/pipeline.yaml"):
+    print("DEBUG: run_pipeline started")
     logger.info("🚀 Starting pipeline")
-    config = load_config()
+
+    config = load_config(config_path)
+
     mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
     mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
 
